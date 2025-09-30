@@ -1,15 +1,18 @@
 import React, { useState } from 'react';
-import { AlertTriangle, MapPin, Phone, Clock, CheckCircle, Shield } from 'lucide-react';
+import { AlertTriangle, MapPin, Phone, Clock, CheckCircle, Shield ,PhoneCall} from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import SOSButton from '../SOS/SOSButton';
 import ResilienceMap from '../Maps/ResilienceMap';
 import { mockResilienceData } from '../../data/mockData';
-
+import USSDDialer from '../USSDdailer';
 const VictimDashboard: React.FC = () => {
   const { state } = useApp();
 
 
-const [activeTab, setActiveTab] = useState<'overview' | 'sos' | 'tracking' | 'education' | 'evacuate'>('overview');
+const [activeTab, setActiveTab] = useState<
+  'overview' | 'sos' | 'tracking' | 'education' | 'evacuate' | 'ussd'
+>('overview');
+
 
   const currentLocation = mockResilienceData[0]; // Mock current location
   const userSOSRequests = state.sosRequests.filter(sos => sos.victimId === state.user?.id);
@@ -60,7 +63,9 @@ const [activeTab, setActiveTab] = useState<'overview' | 'sos' | 'tracking' | 'ed
               { id: 'sos', label: 'Emergency SOS', icon: Phone },
               { id: 'tracking', label: 'Help Tracking', icon: Clock },
                { id: 'education', label: 'Educational Content', icon: CheckCircle },
-               { id: 'evacuate', label: 'Evacuate', icon: AlertTriangle }
+               { id: 'evacuate', label: 'Evacuate', icon: AlertTriangle },
+               { id: 'ussd', label: 'USSD Access', icon: PhoneCall }
+
             ].map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
@@ -136,6 +141,7 @@ const [activeTab, setActiveTab] = useState<'overview' | 'sos' | 'tracking' | 'ed
                     </div>
                   </div>
                 ))}
+                 
               </div>
             </div>
           </div>
@@ -331,6 +337,11 @@ const [activeTab, setActiveTab] = useState<'overview' | 'sos' | 'tracking' | 'ed
     </div>
   </div>
 )}
+{activeTab === 'ussd' && (
+    <div className="space-y-8">
+      <USSDDialer />
+    </div>
+  )}
 
 
       </div>

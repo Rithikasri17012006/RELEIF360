@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
-import { Heart, TrendingUp, MapPin, Clock, DollarSign, FileText } from 'lucide-react';
+import { Heart, TrendingUp, MapPin, Clock, DollarSign, FileText, Download } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
+import { Phone } from "lucide-react";
+import DonorDialerDashboard from '../DialerDashboard'
+
 import DonationModal from '../Donation/DonationModal';
 
 const DonorDashboard: React.FC = () => {
   const { state } = useApp();
-  const [activeTab, setActiveTab] = useState<'disasters' | 'donations' | 'impact'>('disasters');
+  const [activeTab, setActiveTab] = useState<'disasters' | 'donations' | 'impact' | 'dialer'>('disasters');
+
   const [selectedDisaster, setSelectedDisaster] = useState<any>(null);
   const [showDonationModal, setShowDonationModal] = useState(false);
 
@@ -35,6 +39,37 @@ const DonorDashboard: React.FC = () => {
     setSelectedDisaster(disaster);
     setShowDonationModal(true);
   };
+const handleExportReport = () => {
+  // Filter donations for the current donor
+  const data = state.donations
+    .filter(d => d.donorId === state.user?.id)
+    .map(d => ({
+      Amount: d.amount,
+      Purpose: d.purpose,
+      Status: d.status,
+      Date: new Date(d.timestamp).toLocaleString(),
+      BlockchainHash: d.blockchainHash
+    }));
+
+  if (data.length === 0) {
+    alert("No donations to export!");
+    return;
+  }
+
+  // Convert data to CSV format
+  const csvContent = [
+    Object.keys(data[0]).join(","), // Header
+    ...data.map(row => Object.values(row).join(","))
+  ].join("\n");
+
+  // Create a blob and trigger download
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "donor_report.csv";
+  link.click();
+};
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -115,7 +150,9 @@ const DonorDashboard: React.FC = () => {
             {[
               { id: 'disasters', label: 'Active Disasters', icon: MapPin },
               { id: 'donations', label: 'My Donations', icon: Heart },
-              { id: 'impact', label: 'Impact Reports', icon: TrendingUp }
+              { id: 'impact', label: 'Impact Reports', icon: TrendingUp },
+              { id: 'dialer', label: 'Dialer Mode', icon: Phone } 
+
             ].map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
@@ -340,6 +377,14 @@ const DonorDashboard: React.FC = () => {
                     </div>
                   </div>
                 </div>
+    <div className="flex justify-end mb-4">
+  <button
+    onClick={handleExportReport}
+    className="flex items-center bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 font-medium"
+  >
+    <Download className="w-4 h-4 mr-2" /> Export Report
+  </button>
+</div>
 
                 <div className="bg-white border rounded-lg p-6">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">Blockchain Transparency Ledger</h3>
@@ -363,6 +408,12 @@ const DonorDashboard: React.FC = () => {
               </div>
             </div>
           )}
+          {activeTab === 'dialer' && (
+  <div className="p-6">
+    <DonorDialerDashboard />
+  </div>
+)}
+
         </div>
       </div>
 
@@ -376,6 +427,7 @@ const DonorDashboard: React.FC = () => {
           }}
         />
       )}
+      
     </div>
   );
 };
